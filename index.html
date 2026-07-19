@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Digital Account Inventory | Glassmorphism Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(145deg, #0b1a3a 0%, #142c5a 40%, #1f4a8a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      transition: background 0.4s ease;
+    }
+
+    body.light-mode {
+      background: linear-gradient(135deg, #e2f0ff 0%, #c8ddf8 50%, #b0d4ff 100%);
+    }
+
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1500px;
+      height: 98vh;
+      max-height: 1050px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 24px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all 0.3s;
+    }
+
+    body.light-mode .dashboard {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 25px 55px rgba(0, 20, 50, 0.25);
+    }
+
+    /* SIMPLE HEADER BAR */
+    .top-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(30px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    body.light-mode .top-header {
+      background: rgba(255, 255, 255, 0.35);
+      color: #0b2b4f;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+    .header-logo {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mode-toggle {
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    /* MAIN CONTENT */
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 12px 14px 14px 14px;
+      overflow-y: auto;
+      gap: 12px;
+    }
+    .page.active-page {
+      display: flex;
+    }
+
+    .search-box {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(15px);
+      border-radius: 30px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: 100%;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: white;
+      outline: none;
+      width: 100%;
+      font-size: 0.85rem;
+    }
+    body.light-mode .search-box input {
+      color: #0b1f3b;
+    }
+
+    .two-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .form-col {
+      flex: none;
+    }
+    .table-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 16px;
+      color: white;
+    }
+    body.light-mode .glass-card {
+      background: rgba(255,255,255,0.45);
+      color: #0b2540;
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .full-width {
+      grid-column: span 2;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .input-group label {
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .input-group input, .input-group select, .input-group textarea {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 10px;
+      color: white;
+      outline: none;
+      font-size: 0.8rem;
+    }
+    body.light-mode .input-group input, body.light-mode .input-group select {
+      background: rgba(255,255,255,0.7);
+      color: #0a1a30;
+    }
+    .password-wrapper {
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .password-wrapper input {
+      flex: 1;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 0.85rem;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 24px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+      font-size: 0.8rem;
+    }
+    .btn:hover {
+      background: rgba(255,255,255,0.35);
+    }
+    .btn-primary {
+      background: #2563eb;
+      box-shadow: 0 6px 15px rgba(37,99,235,0.3);
+    }
+    .btn-primary:hover {
+      background: #3b7cff;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.6);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.8);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 8px;
+      flex: 1;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: white;
+      font-size: 0.7rem;
+    }
+    body.light-mode table {
+      color: #0b1f3b;
+    }
+    th {
+      text-align: left;
+      padding: 8px 4px;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      white-space: nowrap;
+    }
+    .action-icons i {
+      margin: 0 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+    }
+    .action-icons i:hover {
+      transform: scale(1.2);
+      color: #60a5fa;
+    }
+    .status {
+      padding: 3px 10px;
+      border-radius: 15px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .status.available {
+      background: rgba(34, 197, 94, 0.3);
+      color: #4ade80;
+    }
+    .status.sold {
+      background: rgba(239, 68, 68, 0.3);
+      color: #f87171;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-content {
+      background: rgba(20, 30, 60, 0.95);
+      backdrop-filter: blur(25px);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      color: white;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    body.light-mode .modal-content {
+      background: rgba(255,255,255,0.9);
+      color: #0a1e3c;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 {
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .close-modal {
+      cursor: pointer;
+      font-size: 1.5rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+    .close-modal:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85rem;
+    }
+    body.light-mode .detail-row {
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .detail-label {
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .detail-value {
+      text-align: right;
+      word-break: break-all;
+    }
+    .copy-btn-inline {
+      cursor: pointer;
+      margin-left: 8px;
+      color: #60a5fa;
+      font-size: 0.8rem;
+    }
+    .copy-btn-inline:hover {
+      color: #3b82f6;
+    }
+    .modal-password {
+      font-family: monospace;
+      background: rgba(255,255,255,0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .notification {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      backdrop-filter: blur(20px);
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+      font-size: 0.85rem;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (min-width: 768px) {
+      .two-col {
+        flex-direction: row;
+      }
+      .form-col {
+        flex: 1.2;
+      }
+      .table-col {
+        flex: 1;
+      }
+      .page {
+        padding: 16px 20px 16px 20px;
+      }
+      .header-logo {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <!-- Account Detail Modal -->
+  <div class="modal-overlay" id="accountModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-user-circle"></i> Account Details</h3>
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+      </div>
+      <div id="modalDetails">
+        <!-- Dynamic content injected here -->
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Simple Top Header -->
+    <div class="top-header">
+      <div class="header-logo">
+        <i class="fas fa-cloud-upload-alt"></i> DigiVault
+      </div>
+      <div class="header-right">
+        <span class="mode-toggle" id="modeToggle"><i class="fas fa-moon"></i> <span>Dark</span></span>
+        <i class="fas fa-bell"></i>
+        <i class="fas fa-user-circle fa-lg"></i>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="page active-page" id="page-dashboard">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="ស្វែងរកគណនី..." id="searchInput">
+      </div>
+      <div class="two-col">
+        <div class="form-col glass-card">
+          <h3 style="font-size:1rem; margin-bottom:8px;"><i class="fas fa-plus-circle"></i> បន្ថែមគណនីថ្មី</h3>
+          <div class="form-grid">
+            <div class="input-group"><label>ឈ្មោះ Platform</label>
+              <select id="platformName">
+                <option>Netflix</option>
+                <option>YouTube Premium</option>
+                <option>ChatGPT Plus</option>
+                <option>Canva Pro</option>
+                <option>Spotify</option>
+                <option>Disney+</option>
+                <option>Amazon Prime</option>
+                <option>Adobe Creative Cloud</option>
+                <option>Mobile Legends</option>
+                <option>Free Fire</option>
+              </select>
+            </div>
+            <div class="input-group"><label>អ៊ីមែលគណនី</label><input placeholder="email@example.com" id="accountEmail"></div>
+            <div class="input-group"><label>ពាក្យសម្ងាត់</label>
+              <div class="password-wrapper">
+                <input type="password" id="accountPassword">
+                <span class="toggle-password" onclick="togglePass()"><i class="far fa-eye"></i></span>
+              </div>
+            </div>
+            <div class="input-group"><label>អ៊ីមែលសង្គ្រោះ</label><input placeholder="recovery@mail.com" id="recoveryEmail"></div>
+            <div class="input-group"><label>ពាក្យសម្ងាត់សង្គ្រោះ</label><input type="password" id="recoveryPassword"></div>
+            <div class="input-group"><label>ប្រទេស/តំបន់</label><input placeholder="US" id="country"></div>
+            <div class="input-group"><label>ប្រភេទគណនី</label>
+              <select id="accountType"><option>Shared</option><option>Private</option></select>
+            </div>
+            <div class="input-group"><label>កញ្ចប់</label><input placeholder="Premium" id="plan"></div>
+            <div class="input-group"><label>ថ្ងៃផុតកំណត់</label><input type="date" id="expiryDate"></div>
+            <div class="input-group"><label>ចំនួនដែលអាចប្រើបាន</label><input type="number" value="1" id="quantity"></div>
+            <div class="input-group"><label>តម្លៃដើម</label><input placeholder="$" id="costPrice"></div>
+            <div class="input-group"><label>តម្លៃលក់</label><input placeholder="$" id="sellingPrice"></div>
+            <div class="input-group full-width"><label>កំណត់ចំណាំ</label><textarea rows="2" id="notes"></textarea></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="addAccount()"><i class="fas fa-save"></i> បន្ថែម</button>
+            <button class="btn" onclick="updateAccount()"><i class="fas fa-sync-alt"></i> កែប្រែ</button>
+            <button class="btn btn-danger" onclick="deleteSelectedAccount()"><i class="fas fa-trash"></i> លុប</button>
+            <button class="btn" onclick="resetForm()"><i class="fas fa-undo"></i> សម្អាត</button>
+          </div>
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn" onclick="copyToClipboard('accountEmail')"><i class="far fa-copy"></i> ចម្លងអ៊ីមែល</button>
+            <button class="btn" onclick="copyToClipboard('accountPassword')"><i class="far fa-copy"></i> ចម្លងពាក្យសម្ងាត់</button>
+          </div>
+        </div>
+        <div class="table-col">
+          <div class="table-wrapper">
+            <table id="accountTable">
+              <thead><tr><th>Platform</th><th>អ៊ីមែល</th><th>ប្រភេទ</th><th>កញ្ចប់</th><th>ផុតកំណត់</th><th>ចំនួន</th><th>តម្លៃ</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr></thead>
+              <tbody id="tableBody">
+                <!-- Dynamic rows will be added here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== LOCAL STORAGE ====================
+    const STORAGE_KEY = 'digivault_accounts';
+
+    // ផ្ទុកទិន្នន័យពី Local Storage
+    function loadAccounts() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch (e) {
+          console.error('Error parsing stored accounts:', e);
+          return [];
+        }
+      }
+      return [];
+    }
+
+    // រក្សាទុកទិន្នន័យទៅ Local Storage
+    function saveAccounts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+    }
+
+    // ផ្ទុកទិន្នន័យដំបូង
+    let accounts = loadAccounts();
+    let editingId = null;
+
+    // Render table
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      if (accounts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; opacity:0.6;">គ្មានទិន្នន័យគណនីទេ។ សូមបន្ថែមគណនីថ្មី។</td></tr>`;
+      } else {
+        tbody.innerHTML = accounts.map(acc => `
+          <tr data-id="${acc.id}">
+            <td>${acc.platform}</td>
+            <td>${acc.email}</td>
+            <td>${acc.type}</td>
+            <td>${acc.plan}</td>
+            <td>${acc.expiry}</td>
+            <td>${acc.quantity}</td>
+            <td>${acc.price}</td>
+            <td><span class="status ${acc.status.toLowerCase()}">${acc.status}</span></td>
+            <td class="action-icons">
+              <i class="fas fa-eye" onclick="viewAccount(${acc.id})" title="View"></i>
+              <i class="fas fa-edit" onclick="editAccount(${acc.id})" title="Edit"></i>
+              <i class="fas fa-trash" onclick="deleteAccount(${acc.id})" title="Delete"></i>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Add new account
+    function addAccount() {
+      const platform = document.getElementById('platformName').value;
+      const email = document.getElementById('accountEmail').value;
+      const password = document.getElementById('accountPassword').value;
+      const type = document.getElementById('accountType').value;
+      const plan = document.getElementById('plan').value || 'Standard';
+      const expiry = document.getElementById('expiryDate').value || 'N/A';
+      const quantity = document.getElementById('quantity').value || 1;
+      const price = document.getElementById('sellingPrice').value || '$0';
+      const recoveryEmail = document.getElementById('recoveryEmail').value;
+      const recoveryPassword = document.getElementById('recoveryPassword').value;
+      const country = document.getElementById('country').value;
+      const notes = document.getElementById('notes').value;
+      
+      if (!email) {
+        showNotification('សូមបញ្ចូលអ៊ីមែល!', 'error');
+        return;
+      }
+
+      const newAccount = {
+        id: Date.now(),
+        platform: platform,
+        email: email,
+        password: password,
+        type: type,
+        plan: plan,
+        expiry: expiry,
+        quantity: parseInt(quantity),
+        price: price.startsWith('$') ? price : '$' + price,
+        status: 'Available',
+        recoveryEmail: recoveryEmail,
+        recoveryPassword: recoveryPassword,
+        country: country,
+        notes: notes
+      };
+
+      accounts.push(newAccount);
+      saveAccounts(); // រក្សាទុកទៅ Local Storage
+      renderTable();
+      resetForm();
+      showNotification('គណនីត្រូវបានបន្ថែមដោយជោគជ័យ! ✅');
+    }
+
+    // Edit account
+    function editAccount(id) {
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      
+      editingId = id;
+      document.getElementById('platformName').value = acc.platform;
+      document.getElementById('accountEmail').value = acc.email;
+      document.getElementById('accountPassword').value = acc.password || '';
+      document.getElementById('accountType').value = acc.type;
+      document.getElementById('plan').value = acc.plan;
+      document.getElementById('expiryDate').value = acc.expiry !== 'N/A' ? acc.expiry : '';
+      document.getElementById('quantity').value = acc.quantity;
+      document.getElementById('sellingPrice').value = acc.price;
+      document.getElementById('recoveryEmail').value = acc.recoveryEmail || '';
+      document.getElementById('recoveryPassword').value = acc.recoveryPassword || '';
+      document.getElementById('country').value = acc.country || '';
+      document.getElementById('notes').value = acc.notes || '';
+      
+      showNotification('កំពុងកែសម្រួលគណនី។ ធ្វើការផ្លាស់ប្តូរហើយចុច កែប្រែ។');
+    }
+
+    // Update account
+    function updateAccount() {
+      if (!editingId) {
+        showNotification('សូមជ្រើសរើសគណនីដើម្បីកែសម្រួលសិន!');
+        return;
+      }
+      
+      const acc = accounts.find(a => a.id === editingId);
+      if (!acc) return;
+      
+      acc.platform = document.getElementById('platformName').value;
+      acc.email = document.getElementById('accountEmail').value;
+      acc.password = document.getElementById('accountPassword').value;
+      acc.type = document.getElementById('accountType').value;
+      acc.plan = document.getElementById('plan').value || acc.plan;
+      acc.expiry = document.getElementById('expiryDate').value || acc.expiry;
+      acc.quantity = parseInt(document.getElementById('quantity').value) || acc.quantity;
+      acc.price = document.getElementById('sellingPrice').value.startsWith('$') ? 
+                  document.getElementById('sellingPrice').value : 
+                  '$' + document.getElementById('sellingPrice').value;
+      acc.recoveryEmail = document.getElementById('recoveryEmail').value;
+      acc.recoveryPassword = document.getElementById('recoveryPassword').value;
+      acc.country = document.getElementById('country').value;
+      acc.notes = document.getElementById('notes').value;
+      
+      saveAccounts(); // រក្សាទុកទៅ Local Storage
+      renderTable();
+      resetForm();
+      editingId = null;
+      showNotification('គណនីត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ! ✏️');
+    }
+
+    // Delete account
+    function deleteAccount(id) {
+      if (confirm('តើអ្នកប្រាកដថាចង់លុបគណនីនេះទេ?')) {
+        accounts = accounts.filter(a => a.id !== id);
+        saveAccounts(); // រក្សាទុកទៅ Local Storage
+        renderTable();
+        showNotification('គណនីត្រូវបានលុប! 🗑️');
+      }
+    }
+
+    // Delete selected
+    function deleteSelectedAccount() {
+      if (editingId) {
+        deleteAccount(editingId);
+        editingId = null;
+      } else {
+        showNotification('សូមកែសម្រួលគណនីសិនមុននឹងលុប។');
+      }
+    }
+
+    // View account with modal (shows password)
+    function viewAccount(id) {
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      
+      const modalDetails = document.getElementById('modalDetails');
+      modalDetails.innerHTML = `
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-tag"></i> Platform</span>
+          <span class="detail-value">${acc.platform}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-envelope"></i> អ៊ីមែល</span>
+          <span class="detail-value">
+            ${acc.email}
+            <i class="fas fa-copy copy-btn-inline" onclick="copyText('${acc.email.replace(/'/g, "\\'")}')" title="ចម្លងអ៊ីមែល"></i>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-lock"></i> ពាក្យសម្ងាត់</span>
+          <span class="detail-value">
+            <span class="modal-password">${acc.password || 'N/A'}</span>
+            <i class="fas fa-copy copy-btn-inline" onclick="copyText('${(acc.password || '').replace(/'/g, "\\'")}')" title="ចម្លងពាក្យសម្ងាត់"></i>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-user-tag"></i> ប្រភេទ</span>
+          <span class="detail-value">${acc.type}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-crown"></i> កញ្ចប់</span>
+          <span class="detail-value">${acc.plan}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-calendar-alt"></i> ផុតកំណត់</span>
+          <span class="detail-value">${acc.expiry}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-cubes"></i> ចំនួន</span>
+          <span class="detail-value">${acc.quantity}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-dollar-sign"></i> តម្លៃ</span>
+          <span class="detail-value">${acc.price}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-info-circle"></i> ស្ថានភាព</span>
+          <span class="detail-value"><span class="status ${acc.status.toLowerCase()}">${acc.status}</span></span>
+        </div>
+        ${acc.recoveryEmail ? `
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-shield-alt"></i> អ៊ីមែលសង្គ្រោះ</span>
+          <span class="detail-value">${acc.recoveryEmail}</span>
+        </div>` : ''}
+        ${acc.country ? `
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-globe"></i> ប្រទេស</span>
+          <span class="detail-value">${acc.country}</span>
+        </div>` : ''}
+        ${acc.notes ? `
+        <div class="detail-row">
+          <span class="detail-label"><i class="fas fa-sticky-note"></i> កំណត់ចំណាំ</span>
+          <span class="detail-value">${acc.notes}</span>
+        </div>` : ''}
+      `;
+      
+      document.getElementById('accountModal').classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('accountModal').classList.remove('active');
+    }
+
+    // Copy text helper for modal
+    function copyText(text) {
+      if (text && text !== 'N/A') {
+        navigator.clipboard.writeText(text).then(() => {
+          showNotification('បានចម្លងទៅឃ្លីបបត! 📋');
+        }).catch(() => {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showNotification('បានចម្លងទៅឃ្លីបបត! 📋');
+        });
+      } else {
+        showNotification('គ្មានអ្វីត្រូវចម្លង!');
+      }
+    }
+
+    // Close modal when clicking overlay
+    document.getElementById('accountModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    // Reset form
+    function resetForm() {
+      document.getElementById('platformName').selectedIndex = 0;
+      document.getElementById('accountEmail').value = '';
+      document.getElementById('accountPassword').value = '';
+      document.getElementById('recoveryEmail').value = '';
+      document.getElementById('recoveryPassword').value = '';
+      document.getElementById('country').value = '';
+      document.getElementById('accountType').selectedIndex = 0;
+      document.getElementById('plan').value = '';
+      document.getElementById('expiryDate').value = '';
+      document.getElementById('quantity').value = '1';
+      document.getElementById('costPrice').value = '';
+      document.getElementById('sellingPrice').value = '';
+      document.getElementById('notes').value = '';
+      editingId = null;
+    }
+
+    // Notification
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    // Dark/Light mode toggle with Local Storage
+    const MODE_KEY = 'digivault_theme';
+    const modeToggle = document.getElementById('modeToggle');
+    const body = document.body;
+
+    // ផ្ទុក theme ពី Local Storage
+    function loadTheme() {
+      const savedTheme = localStorage.getItem(MODE_KEY);
+      if (savedTheme === 'light') {
+        body.classList.add('light-mode');
+        modeToggle.querySelector('i').className = 'fas fa-sun';
+        modeToggle.querySelector('span').textContent = 'Light';
+      }
+    }
+
+    // រក្សាទុក theme ទៅ Local Storage
+    function saveTheme() {
+      if (body.classList.contains('light-mode')) {
+        localStorage.setItem(MODE_KEY, 'light');
+      } else {
+        localStorage.setItem(MODE_KEY, 'dark');
+      }
+    }
+
+    modeToggle.addEventListener('click', () => {
+      body.classList.toggle('light-mode');
+      const icon = modeToggle.querySelector('i');
+      const text = modeToggle.querySelector('span');
+      if (body.classList.contains('light-mode')) {
+        icon.className = 'fas fa-sun';
+        text.textContent = 'Light';
+      } else {
+        icon.className = 'fas fa-moon';
+        text.textContent = 'Dark';
+      }
+      saveTheme(); // រក្សាទុក theme
+    });
+
+    // ផ្ទុក theme ពេលចាប់ផ្តើម
+    loadTheme();
+
+    // Password toggle
+    function togglePass() {
+      const passField = document.getElementById('accountPassword');
+      const icon = document.querySelector('.toggle-password i');
+      if (passField.type === 'password') {
+        passField.type = 'text';
+        icon.className = 'far fa-eye-slash';
+      } else {
+        passField.type = 'password';
+        icon.className = 'far fa-eye';
+      }
+    }
+
+    // Copy to clipboard
+    function copyToClipboard(fieldId) {
+      const field = document.getElementById(fieldId);
+      if (field && field.value) {
+        field.select();
+        document.execCommand('copy');
+        showNotification('បានចម្លងទៅឃ្លីបបត! 📋');
+      } else {
+        showNotification('គ្មានអ្វីត្រូវចម្លង!');
+      }
+    }
+
+    // Search filter
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      const filter = e.target.value.toLowerCase();
+      const rows = document.querySelectorAll('#tableBody tr');
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+      });
+    });
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>
